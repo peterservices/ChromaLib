@@ -2,6 +2,7 @@ import math
 from collections.abc import Callable
 from copy import deepcopy
 from enum import Enum
+from typing import TypeAlias
 
 from .colors import Color
 from .configurations import DeviceType
@@ -139,40 +140,72 @@ def create_wave_colors(device: DeviceType, colors: list[Color], line_orientation
             pattern = [[color.model_copy() for _ in range(columns)] for color in column_pattern] # Ensure every Color object in the pattern is unique
     return pattern
 
-def generate_breathing_updater(original_color: Color, cycle_steps: int) -> Callable[[list[list[Color]]], list[list[Color]]]:
+def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Return a function that updates the Saturation and Value of an effect's colors to mimic a breathing effect.
-
-    The effect's colors should all be the same as original_color, like generated with `create_static_colors`.
+    Generate a function that updates the Saturation and Value of an effect's colors to mimic a breathing effect.
 
     Args:
-        original_color: The `Color` to make Saturation and Value calculations from.
-
         cycle_steps: How many steps complete a full cycle from original color to original color.
 
     Returns:
         The generated function.
     """
-    _, original_s, original_v = original_color.HSV_float
-    maximum_s = min(1.0, 1.1 * original_s)
-    minimum_v = 0.2 * original_v
+    StepsMatrix: TypeAlias = list[list[tuple[tuple[float, ...] | None, tuple[float, ...] | None]]]
 
-    # Calculate the Saturation and Value for each step (Shifted 0.001 rad left to try to ensure unique values)
-    v_steps = tuple([abs((original_v - minimum_v) * math.cos(x / cycle_steps * math.pi - 0.001)) + minimum_v for x in range(cycle_steps + 1)])
-    s_steps = tuple([abs((maximum_s - original_s) * math.sin(x / cycle_steps * math.pi - 0.001)) + original_s for x in range(cycle_steps + 1)])
+    update_steps: StepsMatrix | None = None
+    step_index = 0
+
+    def _calculate_steps(colors: list[list[Color]]) -> StepsMatrix:
+        """
+        Calculate the Saturation and Value steps for each update for each color.
+
+        Args:
+            colors: The colors to calculate steps for.
+
+        Returns:
+            The matrix of Saturation and Value steps for each color.
+        """
+        steps: StepsMatrix = [[((), ())] * len(colors[0])] * len(colors)
+
+        for row_i, row in enumerate(colors):
+            for col_i, color in enumerate(row):
+                _, original_s, original_v = color.HSV_float
+                maximum_s = min(1.0, 1.1 * original_s)
+                minimum_v = 0.2 * original_v
+
+                # Calculate the Saturation and Value for each step (Shifted 0.001 rad left to try to ensure unique values)
+                # Don't run calculations if the minimum and maximum are the same
+                s_steps = tuple([abs((maximum_s - original_s) * math.sin(x / cycle_steps * math.pi - 0.001)) + original_s for x in range(cycle_steps + 1)]) if maximum_s != original_s else None
+                v_steps = tuple([abs((original_v - minimum_v) * math.cos(x / cycle_steps * math.pi - 0.001)) + minimum_v for x in range(cycle_steps + 1)]) if minimum_v != original_v else None
+                steps[row_i][col_i] = (s_steps, v_steps)
+        return steps
 
     def _breathe(colors: list[list[Color]]) -> list[list[Color]]:
-        # Find the current step by comparing the Saturation and Value steps against the top left color
-        step_index = 0
-        for i in range(cycle_steps + 1):
-            if math.isclose(colors[0][0].HSV_float[2], v_steps[i]) and math.isclose(colors[0][0].HSV_float[1], s_steps[i]):
-                step_index = i + 1
-                break
+        """
+        Update the Saturation and Value of the colors to mimic a breathing effect.
+
+        Args:
+            colors: The colors to update
+
+        Returns:
+            The updated colors.
+        """
+        nonlocal step_index
+        nonlocal update_steps
+        if update_steps is None:
+            update_steps = _calculate_steps(colors)
+
+        step_index = step_index + 1 if step_index <= cycle_steps else 0
 
         # Set all the colors' Saturation and Value
-        for row in colors:
-            for color in row:
-                color.HSV_float = (color.HSV_float[0], s_steps[step_index], v_steps[step_index])
+        for row_i, row in enumerate(colors):
+            for col_i, color in enumerate(row):
+                s = update_steps[row_i][col_i][0]
+                v = update_steps[row_i][col_i][1]
+                if s is None and v is None:
+                    continue # Don't update the color if it does not change
+
+                color.HSV_float = (color.HSV_float[0], s[step_index] if s is not None else color.HSV_float[1], v[step_index] if v is not None else color.HSV_float[2])
         return colors
     return _breathe
 
