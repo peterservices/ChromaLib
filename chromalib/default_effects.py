@@ -178,7 +178,7 @@ def generate_breathing_updater(original_color: Color, cycle_steps: int) -> Calla
 
 def generate_decay_updater(decay: Color) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Return a function that decreases an effect's colors' values by a decay `Color`.
+    Generate a function that decreases an effect's colors' values by a decay `Color`.
 
     Args:
         decay: The `Color` to decay other colors by each update.
@@ -198,7 +198,7 @@ def generate_decay_updater(decay: Color) -> Callable[[list[list[Color]]], list[l
 
 def generate_explosion_updater() -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Return a function that updates an explosion effect's colors.
+    Generate a function that updates an explosion effect's colors.
 
     Returns:
         The generated function.
@@ -263,7 +263,7 @@ def generate_explosion_updater() -> Callable[[list[list[Color]]], list[list[Colo
 
 def generate_wave_updater(direction: WaveDirection) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Return a function that updates a wave effect in a direction `WaveDirection`.
+    Generate a function that updates a wave effect in a direction `WaveDirection`.
 
     Args:
         direction: The `WaveDirection` to move the wave in.
