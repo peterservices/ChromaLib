@@ -35,8 +35,6 @@ Issues = "https://github.com/peterservices/ChromaLib/issues"
 [dependency-groups]
 dev = [
     "pre-commit >= 4.0.0, <5.0.0",
-]
-test = [
     "pytest >=9.2.0, <10.0.0",
 ]
 
