@@ -46,13 +46,13 @@ def create_explosion_colors(device: DeviceType, color: Color) -> list[list[Color
 
     top_index = int(rows / 2) - 1
     left_index = int(columns / 2) - 1
-    colors = color.RGB_float
+    colors = color.rgb_float
 
     # Create a 2x2 colored square in the center of the matrix
-    pattern[top_index][left_index].RGB_float = colors
-    pattern[top_index][left_index + 1].RGB_float = colors
-    pattern[top_index + 1][left_index].RGB_float = colors
-    pattern[top_index + 1][left_index + 1].RGB_float = colors
+    pattern[top_index][left_index].rgb_float = colors
+    pattern[top_index][left_index + 1].rgb_float = colors
+    pattern[top_index + 1][left_index].rgb_float = colors
+    pattern[top_index + 1][left_index + 1].rgb_float = colors
 
     return pattern
 
@@ -169,7 +169,7 @@ def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]]
 
         for row_i, row in enumerate(colors):
             for col_i, color in enumerate(row):
-                _, original_s, original_v = color.HSV_float
+                _, original_s, original_v = color.hsv_float
                 maximum_s = min(1.0, 1.1 * original_s)
                 minimum_v = 0.2 * original_v
 
@@ -205,7 +205,7 @@ def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]]
                 if s is None and v is None:
                     continue # Don't update the color if it does not change
 
-                color.HSV_float = (color.HSV_float[0], s[step_index] if s is not None else color.HSV_float[1], v[step_index] if v is not None else color.HSV_float[2])
+                color.hsv_float = (color.hsv_float[0], s[step_index] if s is not None else color.hsv_float[1], v[step_index] if v is not None else color.hsv_float[2])
         return colors
     return _breathe
 

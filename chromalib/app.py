@@ -42,17 +42,17 @@ class ChromaApp:
             "description": self.config.description,
             "author": {
                 "name": self.config.author.name,
-                "contact": self.config.author.contact
+                "contact": self.config.author.contact,
             },
             "device_supported": [device.endpoint for device in self.config.supported_devices],
-            "category": self.config.category
+            "category": self.config.category,
         }, try_reconnect=False)
 
         await asyncio.sleep(2) # Give the Chroma SDK time to intialize the app before resetting device RGB
         for device in self.config.supported_devices:
             await self._send({
                 "endpoint": device.endpoint,
-                "effect": "CHROMA_NONE"
+                "effect": "CHROMA_NONE",
             }, try_reconnect=False) # Clear Chroma effects for all active devices
         await asyncio.sleep(1)
 
@@ -85,12 +85,12 @@ class ChromaApp:
 
             logger.info("Disconnected from the Razer Chroma SDK (%s)", self.websocket_uri)
 
-    def find_effects_by_id(self: Self, id: str, device: DeviceType) -> list[Effect]:
+    def find_effects_by_id(self: Self, effect_id: str, device: DeviceType) -> list[Effect]:
         """
         Find an effect in the specified effects list by its id.
 
         Args:
-            id: The effect id to look for.
+            effect_id: The effect id to look for.
             device: The device type of the effect to look for.
 
         Returns:
@@ -102,9 +102,9 @@ class ChromaApp:
         effects = self._state.effects[device]
 
         found_effects: list[Effect] = []
-        if id is not None:
+        if effect_id is not None:
             for effect in effects:
-                if effect.id == id:
+                if effect.id == effect_id:
                     found_effects.append(effect)
         return found_effects
 
@@ -126,8 +126,8 @@ class ChromaApp:
         self._state._effects_changed.set()
         if effect.id is not None and len(effects) > 0 and effect.id in self.config.effect_id_hierarchy:
             highest_available_index = 0
-            for id in self.config.effect_id_hierarchy:
-                found_effects = self.find_effects_by_id(id, effect._device_type)
+            for effect_id in self.config.effect_id_hierarchy:
+                found_effects = self.find_effects_by_id(effect_id, effect._device_type)
                 if len(found_effects) > 0:
                     highest_available_index = effects.index(found_effects[-1]) + 1 # Newer effects are treated as higher hierarchy than older effects
 
@@ -136,7 +136,7 @@ class ChromaApp:
                         effects.append(effect)
                         return
 
-                if id == effect.id:
+                if effect_id == effect.id:
                     effects.insert(highest_available_index, effect)
                     return
         else:
@@ -169,9 +169,9 @@ class ChromaApp:
         if self._state is None:
             raise UninitializedError("The app must be initialized before interacting with this method.")
 
-        for id in ids:
+        for effect_id in ids:
             for device_type in devices:
-                effects = self.find_effects_by_id(id, device_type)
+                effects = self.find_effects_by_id(effect_id, device_type)
                 for effect in effects:
                     self.remove_effect(effect)
 
@@ -260,7 +260,7 @@ class ChromaApp:
                                     # Add everything, except to values that are already zeros
                                     for row, row_v in enumerate(effect.colors):
                                         for column, column_v in enumerate(row_v):
-                                            if colors[row][column].RGB_float != (0.0, 0.0, 0.0):
+                                            if colors[row][column].rgb_float != (0.0, 0.0, 0.0):
                                                 colors[row][column] += column_v
                                 case EffectMethod.SUBTRACT:
                                     # Subtract everything
@@ -274,13 +274,13 @@ class ChromaApp:
                                     # Fill only remaining zero values
                                     for row, row_v in enumerate(effect.colors):
                                         for column, column_v in enumerate(row_v):
-                                            if colors[row][column].RGB_float == (0.0, 0.0, 0.0):
+                                            if colors[row][column].rgb_float == (0.0, 0.0, 0.0):
                                                 colors[row][column] = column_v.model_copy()
                                 case EffectMethod.FILL_NON_ZERO:
                                     # Fill everything, except with zeros
                                     for row, row_v in enumerate(effect.colors):
                                         for column, column_v in enumerate(row_v):
-                                            if column_v.RGB_float != (0.0, 0.0, 0.0):
+                                            if column_v.rgb_float != (0.0, 0.0, 0.0):
                                                 colors[row][column] = column_v.model_copy()
                                 case EffectMethod.MULTIPLY:
                                     # Multiply everything
@@ -296,7 +296,7 @@ class ChromaApp:
                         decimals = [[0 for _ in range(device_color_columns)] for _ in range(device_color_rows)]
                         for row, row_v in enumerate(colors):
                             for column, column_v in enumerate(row_v):
-                                decimals[row][column] = column_v.BGR_decimal
+                                decimals[row][column] = column_v.bgr_decimal
                         decimal_colors[device] = decimals
                     elif effect_changed:
                         decimal_colors[device] = None
@@ -307,7 +307,7 @@ class ChromaApp:
                         if colors is None:
                             await self._send({
                                 "endpoint": device.endpoint,
-                                "effect": "CHROMA_NONE"
+                                "effect": "CHROMA_NONE",
                             })
                         else:
                             if len(colors) == 1:
@@ -319,20 +319,20 @@ class ChromaApp:
                                         "effect": "CHROMA_CUSTOM2",
                                         "param": {
                                            "color": colors,
-                                           "key": [[0 for _ in range(22)] for _ in range(6)] # Make key param all zeros because it's not needed
-                                        }
+                                           "key": [[0 for _ in range(22)] for _ in range(6)], # Make key param all zeros because it's not needed
+                                        },
                                     })
                                 case DeviceType.MOUSE:
                                     await self._send({
                                         "endpoint": device.endpoint,
                                         "effect": "CHROMA_CUSTOM2",
-                                        "param": colors
+                                        "param": colors,
                                     })
                                 case _:
                                     await self._send({
                                         "endpoint": device.endpoint,
                                         "effect": "CHROMA_CUSTOM",
-                                        "param": colors
+                                        "param": colors,
                                     })
             else:
                 await self.started_event.wait() # self._state should only become non-None when the app is started

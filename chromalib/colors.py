@@ -46,50 +46,50 @@ class Color(ValidateBaseModel):
             raise NotImplementedError from None
 
     @property
-    def BGR_decimal(self: Self) -> int:
+    def bgr_decimal(self: Self) -> int:
         """
         The color as a BGR decimal between 0 and 16777215.
         """
-        int_color = self.RGB_int
+        int_color = self.rgb_int
         return int_color[2] * 256 ** 2 + int_color[1] * 256 + int_color[0]
 
     @property
-    def HSV_float(self: Self) -> tuple[float, float, float]:
+    def hsv_float(self: Self) -> tuple[float, float, float]:
         """
         The color as HSV floats between 0 and 1.
         """
-        return rgb_to_hsv(*self.RGB_float)
+        return rgb_to_hsv(*self.rgb_float)
 
     @property
-    def RGB_float(self: Self) -> tuple[float, float, float]:
+    def rgb_float(self: Self) -> tuple[float, float, float]:
         """
         The color as RGB floats between 0 and 1.
         """
         return (self.red, self.green, self.blue)
 
     @property
-    def RGB_int(self: Self) -> tuple[int, int, int]:
+    def rgb_int(self: Self) -> tuple[int, int, int]:
         """
         The color as RGB integers between 0 and 255.
         """
         return (round(self.red * 255), round(self.green * 255), round(self.blue * 255))
 
-    @BGR_decimal.setter
-    def BGR_decimal(self: Self, value: int) -> None:
-        self.RGB_int = (value % 256, (value // 256) % 256, (value // 256 ** 2) % 256)
+    @bgr_decimal.setter
+    def bgr_decimal(self: Self, value: int) -> None:
+        self.rgb_int = (value % 256, (value // 256) % 256, (value // 256 ** 2) % 256)
 
-    @HSV_float.setter
-    def HSV_float(self: Self, values: tuple[float, float, float]) -> None:
-        self.RGB_float = hsv_to_rgb(*values)
+    @hsv_float.setter
+    def hsv_float(self: Self, values: tuple[float, float, float]) -> None:
+        self.rgb_float = hsv_to_rgb(*values)
 
-    @RGB_float.setter
-    def RGB_float(self: Self, values: tuple[float, float, float]) -> None:
+    @rgb_float.setter
+    def rgb_float(self: Self, values: tuple[float, float, float]) -> None:
         self.red = values[0]
         self.green = values[1]
         self.blue = values[2]
 
-    @RGB_int.setter
-    def RGB_int(self: Self, values: tuple[int, int, int]) -> None:
+    @rgb_int.setter
+    def rgb_int(self: Self, values: tuple[int, int, int]) -> None:
         self.red = values[0] / 255
         self.green = values[1] / 255
         self.blue = values[2] / 255

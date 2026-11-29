@@ -47,21 +47,26 @@ module-name = "chromalib"
 
 [tool.ruff.lint]
 extend-select = [
+    "A",
     "B",
     "C4",
+    "COM",
     "E",
     "F",
     "FBT",
+    "G",
     "I",
     "ICN",
     "ISC",
+    "LOG",
+    "N",
     "PTH",
     "PYI",
     "RET",
     "RUF",
     "S",
     "SIM",
-    "SIM",
+    "TD",
     "TID",
     "UP",
     "W"

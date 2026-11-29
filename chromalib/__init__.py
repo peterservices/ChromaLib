@@ -1,3 +1,9 @@
+"""
+Razer Chroma SDK interaction package.
+
+Copyright (c) 2026 peterservices. MIT Licensed
+"""
+
 import logging
 
 from .app import ChromaApp
