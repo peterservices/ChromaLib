@@ -5,7 +5,7 @@ repos:
     hooks:
       # Run the linter.
       - id: ruff-check
-  
+
   - repo: local
     hooks:
       - id: verify-version-tag
