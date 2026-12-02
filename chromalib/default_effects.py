@@ -173,10 +173,9 @@ def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]]
                 maximum_s = min(1.0, 1.1 * original_s)
                 minimum_v = 0.2 * original_v
 
-                # Calculate the Saturation and Value for each step (Shifted 0.001 rad left to try to ensure unique values)
-                # Don't run calculations if the minimum and maximum are the same
-                s_steps = tuple([abs((maximum_s - original_s) * math.sin(x / cycle_steps * math.pi - 0.001)) + original_s for x in range(cycle_steps + 1)]) if maximum_s != original_s else None
-                v_steps = tuple([abs((original_v - minimum_v) * math.cos(x / cycle_steps * math.pi - 0.001)) + minimum_v for x in range(cycle_steps + 1)]) if minimum_v != original_v else None
+                # Calculate the Saturation and Value for each step, except if the minimum and maximum values are the same.
+                s_steps = tuple([abs((maximum_s - original_s) * math.sin(x / cycle_steps * math.pi)) + original_s for x in range(cycle_steps + 1)]) if maximum_s != original_s else None
+                v_steps = tuple([abs((original_v - minimum_v) * math.cos(x / cycle_steps * math.pi)) + minimum_v for x in range(cycle_steps + 1)]) if minimum_v != original_v else None
                 steps[row_i][col_i] = (s_steps, v_steps)
         return steps
 
