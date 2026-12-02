@@ -1,7 +1,7 @@
 import asyncio
 from collections.abc import Callable
 from enum import Enum
-from typing import Self
+from typing import Any, Self
 
 from pydantic import (
     Field,
@@ -17,7 +17,7 @@ from .colors import Color
 from .configurations import DeviceType
 
 
-def device_type_dict() -> dict[DeviceType, list]:
+def device_type_dict() -> dict[DeviceType, list[Any]]:
     """
     Return a dict with the values of `DeviceType` as keys.
     """

@@ -28,7 +28,7 @@ class ChromaApp:
 
         self._state: EffectState | None = None
         self._websocket: websockets.ClientConnection | None = None
-        self._effect_update_task: asyncio.Task | None = None
+        self._effect_update_task: asyncio.Task[None] | None = None
 
     async def start(self: Self) -> None:
         """

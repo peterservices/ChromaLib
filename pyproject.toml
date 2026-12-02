@@ -78,7 +78,7 @@ ignore = [
 ]
 
 [tool.pyrefly]
-preset = "default"
+preset = "strict"
 project-includes = [
     "**/*.py*",
 ]
