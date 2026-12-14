@@ -24,11 +24,10 @@ class WaveMode(Enum):
 
 def create_explosion_colors(device: DeviceType, color: Color) -> list[list[Color]]:
     """
-    Create a matrix of float colors to be used for an explosion effect using the supplied color.
+    Create a matrix of colors to be used for an explosion effect.
 
     Args:
         device: The device type the colors will be created for.
-
         color: The color of the explosion.
 
     Returns:
@@ -58,11 +57,10 @@ def create_explosion_colors(device: DeviceType, color: Color) -> list[list[Color
 
 def create_static_colors(device: DeviceType, color: Color) -> list[list[Color]]:
     """
-    Create a matrix of the same color.
+    Create a matrix of one color.
 
     Args:
         device: The device type the colors will be created for.
-
         color: The static color.
 
     Returns:
@@ -72,17 +70,14 @@ def create_static_colors(device: DeviceType, color: Color) -> list[list[Color]]:
 
 def create_wave_colors(device: DeviceType, colors: list[Color], line_orientation: WaveLineOrientation, mode: WaveMode) -> list[list[Color]]:
     """
-    Create a matrix of colors to be used for a wave effect using the supplied colors.
+    Create a matrix of colors to be used for a wave effect.
 
     Args:
         device: The device type the colors will be created for.
-
-        colors: List of colors of the waves.
-
+        colors: The colors of the wave.
         line_orientation:
             `WaveLineOrientation.VERTICAL`: Number of effect columns limits colors length.
             `WaveLineOrientation.HORIZONTAL`: Number of effect rows limits colors length.
-
         mode:
             `WaveMode.ALTERNATING`: Colors repeat seperated in the given order. (Looks best when the number of colors is a factor of the number of columns.)
             `WaveMode.CLUSTER`: Colors expand to fill the space without repeating seperately.
@@ -142,7 +137,7 @@ def create_wave_colors(device: DeviceType, colors: list[Color], line_orientation
 
 def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Generate a function that updates the Saturation and Value of an effect's colors to mimic a breathing effect.
+    Generate a function to update the Saturation and Value of an effect's colors to mimic a breathing effect.
 
     Args:
         cycle_steps: How many steps complete a full cycle from original color to original color.
@@ -210,7 +205,7 @@ def generate_breathing_updater(cycle_steps: int) -> Callable[[list[list[Color]]]
 
 def generate_decay_updater(decay: Color) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Generate a function that decreases an effect's colors' values by a decay `Color`.
+    Generate a function to decrease an effect's colors' values by a decay `Color`.
 
     Args:
         decay: The `Color` to decay other colors by each update.
@@ -230,7 +225,7 @@ def generate_decay_updater(decay: Color) -> Callable[[list[list[Color]]], list[l
 
 def generate_explosion_updater() -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Generate a function that updates an explosion effect's colors.
+    Generate a function to update an explosion effect's colors.
 
     Returns:
         The generated function.
@@ -295,7 +290,7 @@ def generate_explosion_updater() -> Callable[[list[list[Color]]], list[list[Colo
 
 def generate_wave_updater(direction: WaveDirection) -> Callable[[list[list[Color]]], list[list[Color]]]:
     """
-    Generate a function that updates a wave effect in a direction `WaveDirection`.
+    Generate a function to update a wave effect in a direction `WaveDirection`.
 
     Args:
         direction: The `WaveDirection` to move the wave in.

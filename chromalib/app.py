@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 class ChromaApp:
     """
-    An application to control Razer Chroma enabled devices.
+    Application to control Razer Chroma enabled devices.
     """
     update_tolerance_seconds = 1 / 100 # (0.01s) How many seconds early effect updates can fire
     websocket_uri = "ws://localhost:13337/razer/chromasdk"
@@ -180,6 +180,7 @@ class ChromaApp:
         Send data through the Razer Chroma SDK.
 
         Args:
+            payload: The data to send through the websocket.
             try_reconnect: Whether a reconnection should be attempted if the websocket is unexpectedly closed.
         """
         if self._websocket is not None:

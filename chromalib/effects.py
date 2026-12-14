@@ -115,7 +115,7 @@ class ChromaLinkEffect(Effect):
 
 class EffectState(ValidateBaseModel):
     """
-    A state object that tracks a list of effects and whether the list has changed since last update.
+    A state object to track a list of effects and whether the list has changed since last update.
     """
     effects: dict[DeviceType, list[Effect]] = Field(default_factory=device_type_dict)
 
