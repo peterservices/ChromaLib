@@ -47,18 +47,18 @@ configuration = AppConfiguration(
     description="Keybopard effects on a red background",
     author=AuthorConfiguration(
         name="YourName",
-        contact="YourWebsite"
+        contact="YourWebsite",
     ),
     supported_devices=[
-        DeviceType.KEYBOARD
+        DeviceType.KEYBOARD,
     ],
     category=AppCategory.APPLICATION,
 
     # Optional
     effect_id_hierarchy=[
         "background",
-        "foreground"
-    ]
+        "foreground",
+    ],
 )
 
 app = ChromaApp(config=configuration)
@@ -70,20 +70,20 @@ async def main():
     app.add_effect(KeyboardEffect(
         colors=create_static_colors(DeviceType.KEYBOARD, color),
         method=EffectMethod.FILL,
-        id="background"
+        id="background",
     ))
 
     await asyncio.sleep(0.5)
 
     color = Color()
-    color.RGB_int = (255, 0, 0) # Another way to specify color values
+    color.rgb_int = (255, 0, 0) # Another way to specify color values
     app.add_effect(KeyboardEffect(
         colors=create_explosion_colors(DeviceType.KEYBOARD, color),
         method=EffectMethod.FILL_NON_ZERO,
         update=generate_explosion_updater(),
         update_rate_seconds=0.12,
         expires_after_updates=15,
-        id="foreground"
+        id="foreground",
     ))
 
     await asyncio.sleep(4)
